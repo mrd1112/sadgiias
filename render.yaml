@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: cookie-refresh
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHONUNBUFFERED
+        value: "1"
