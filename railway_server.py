@@ -90,6 +90,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_OPTIONS(self):
         self._send(200, {"ok": True})
 
+    def do_HEAD(self):
+        path = self.path.split("?", 1)[0]
+        if path in ("/", "/health"):
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        self.send_response(404)
+        self.end_headers()
+
     def do_GET(self):
         path = self.path.split("?", 1)[0]
         if path in ("/", "/health"):
