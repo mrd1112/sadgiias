@@ -178,8 +178,8 @@ def run_login_test(username: str, password: str, spc_f: str, *, save_files: bool
                 ]
             )
 
-        print("→ Login (chặn ảnh/font/media)...")
-        page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=90_000)
+        print("→ Login (chặn ảnh/font/media, chờ form chậm)...")
+        page.goto(LOGIN_URL, wait_until="domcontentloaded", timeout=120_000)
 
         try:
             user_sel = (
@@ -187,12 +187,13 @@ def run_login_test(username: str, password: str, spc_f: str, *, save_files: bool
                 'input[autocomplete="username"]'
             )
             pass_sel = 'input[name="password"], input[type="password"]'
-            page.locator(user_sel).first.fill(username, timeout=8000)
-            page.locator(pass_sel).first.fill(password, timeout=8000)
+            page.locator(user_sel).first.wait_for(state="visible", timeout=45_000)
+            page.locator(user_sel).first.fill(username, timeout=45_000)
+            page.locator(pass_sel).first.fill(password, timeout=45_000)
             for label in ("Đăng nhập", "Log in", "Login"):
                 btn = page.get_by_role("button", name=re.compile(label, re.I))
                 if btn.count():
-                    btn.first.click(timeout=3000)
+                    btn.first.click(timeout=15_000)
                     break
             print("→ Đã submit form (ngầm), chờ SPC_ST rồi tắt Chrome...")
         except Exception as e:
@@ -201,7 +202,7 @@ def run_login_test(username: str, password: str, spc_f: str, *, save_files: bool
             browser.close()
             return result
 
-        deadline = time.time() + 90
+        deadline = time.time() + 180
         while time.time() < deadline:
             jar = _jar(context)
             if _has_session(jar):
